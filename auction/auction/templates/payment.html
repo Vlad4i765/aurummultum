@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+
+{% block title %}Оплата{% endblock %}
+
+{% block content %}
+{% load static %}
+
+<style>
+    html, body {
+        height: 100%;
+        width: 100%;
+        margin: 0;
+        padding: 0;
+        font-family: Arial, sans-serif;
+        background-color: #f7f7f7;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+    }
+
+    .payment-wrapper {
+        background: rgba(255, 255, 255, 0.9);
+        padding: 30px;
+        border-radius: 15px;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        max-width: 500px;
+        width: 100%;
+    }
+
+    .payment-wrapper h1 {
+        text-align: center;
+        margin-bottom: 30px;
+        color: #333;
+    }
+
+    .payment-wrapper label {
+        display: block;
+        margin-top: 15px;
+        margin-bottom: 6px;
+        font-weight: 600;
+        color: #444;
+    }
+
+    .payment-wrapper input[type="text"],
+    .payment-wrapper input[type="email"],
+    .payment-wrapper input[type="tel"] {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        font-size: 1rem;
+        box-sizing: border-box;
+    }
+
+    .payment-methods {
+        margin-top: 20px;
+        margin-bottom: 25px;
+        display: flex;
+        justify-content: space-between;
+    }
+
+    .payment-methods label {
+        cursor: pointer;
+        padding: 10px 15px;
+        border: 2px solid #ddd;
+        border-radius: 6px;
+        user-select: none;
+        transition: all 0.3s ease;
+        color: #555;
+    }
+
+    .payment-methods input[type="radio"] {
+        display: none;
+    }
+
+    .payment-methods input[type="radio"]:checked + label {
+        background-color: #e91e63;
+        border-color: #e91e63;
+        color: #fff;
+    }
+
+    .submit-btn {
+        width: 100%;
+        background-color: #e91e63;
+        color: white;
+        padding: 15px;
+        font-size: 1.2rem;
+        border: none;
+        border-radius: 50px;
+        cursor: pointer;
+        transition: background-color 0.3s ease;
+    }
+
+    .submit-btn:hover {
+        background-color: #c2185b;
+    }
+</style>
+
+<div class="payment-wrapper">
+    <h1>Оплата</h1>
+    <form method="POST" id="payment-form">
+        {% csrf_token %}
+        <label for="name">Полное имя</label>
+        <input type="text" id="name" name="name" required>
+
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" required>
+
+        <label for="address">Адрес доставки</label>
+        <input type="text" id="address" name="address" required>
+
+        <label for="phone">Телефон</label>
+        <input type="tel" id="phone" name="phone" required>
+
+        <div class="payment-methods">
+            <input type="radio" id="credit-card" name="payment_method" value="credit_card" checked>
+            <label for="credit-card">Кредитная карта</label>
+
+            <input type="radio" id="google-pay" name="payment_method" value="google_pay">
+            <label for="google-pay">Google Pay</label>
+        </div>
+
+        <button type="submit" class="submit-btn">Оплатить</button>
+    </form>
+</div>
+
+{% endblock %}

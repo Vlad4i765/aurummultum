@@ -1,0 +1,591 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ lot.title }} - Аукцион{% endblock %}
+
+{% block content %}
+<!-- Breadcrumb -->
+<nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'home' %}">Главная</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'search_lots' %}">Лоты</a></li>
+        <li class="breadcrumb-item active">{{ lot.title|truncatechars:30 }}</li>
+    </ol>
+</nav>
+
+<div class="row">
+    <!-- Левая колонка - Изображения -->
+    <div class="col-lg-7 col-md-6 mb-4">
+        <div class="product-gallery">
+            {% if lot.images.all %}
+                <!-- Основное изображение -->
+                <div class="main-image-container mb-3">
+                    <div id="lotCarousel" class="carousel slide" data-bs-ride="carousel">
+                        <div class="carousel-inner rounded-4 overflow-hidden shadow-lg">
+                            {% for image in lot.images.all %}
+                            <div class="carousel-item {% if forloop.first %}active{% endif %}">
+                                <img src="{{ image.image.url }}" 
+                                     class="d-block w-100" 
+                                     alt="{{ lot.title }}" 
+                                     style="height: 500px; object-fit: cover; cursor: zoom-in;"
+                                     data-bs-toggle="modal" 
+                                     data-bs-target="#imageModal"
+                                     data-bs-slide-to="{{ forloop.counter0 }}">
+                            </div>
+                            {% endfor %}
+                        </div>
+                        
+                        {% if lot.images.count > 1 %}
+                        <button class="carousel-control-prev" type="button" data-bs-target="#lotCarousel" data-bs-slide="prev">
+                            <span class="carousel-control-prev-icon bg-dark rounded-circle p-2"></span>
+                        </button>
+                        <button class="carousel-control-next" type="button" data-bs-target="#lotCarousel" data-bs-slide="next">
+                            <span class="carousel-control-next-icon bg-dark rounded-circle p-2"></span>
+                        </button>
+                        
+                        <!-- Индикаторы -->
+                        <div class="carousel-indicators">
+                            {% for image in lot.images.all %}
+                            <button type="button" data-bs-target="#lotCarousel" 
+                                    data-bs-slide-to="{{ forloop.counter0 }}" 
+                                    {% if forloop.first %}class="active"{% endif %}></button>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Миниатюры -->
+                {% if lot.images.count > 1 %}
+                <div class="thumbnail-container">
+                    <div class="row g-2">
+                        {% for image in lot.images.all %}
+                        <div class="col-3">
+                            <img src="{{ image.image.url }}" 
+                                 class="img-fluid rounded-3 thumbnail-image {% if forloop.first %}active{% endif %}" 
+                                 alt="{{ lot.title }}"
+                                 style="height: 80px; object-fit: cover; cursor: pointer;"
+                                 onclick="changeMainImage({{ forloop.counter0 }})">
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            {% else %}
+                <div class="bg-light d-flex align-items-center justify-content-center rounded-4 shadow-sm" style="height: 500px;">
+                    <div class="text-center">
+                        <i class="fas fa-image fa-5x text-muted mb-3"></i>
+                        <p class="text-muted">Изображение отсутствует</p>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Правая колонка - Информация -->
+    <div class="col-lg-5 col-md-6">
+        <!-- Основная информация -->
+        <div class="product-info mb-4">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <div>
+                    <span class="badge bg-primary mb-2">{{ lot.category }}</span>
+                    <h1 class="h2 fw-bold text-dark">{{ lot.title }}</h1>
+                </div>
+                <div class="text-end">
+                    <small class="text-muted d-block">
+                        <i class="fas fa-eye me-1"></i>{{ lot.views }} просмотров
+                    </small>
+                </div>
+            </div>
+
+            <!-- Статус и время -->
+            <div class="status-bar mb-4 p-3 bg-light rounded-3">
+                <div class="row align-items-center">
+                    <div class="col-6">
+                        <span class="badge {% if lot.is_active %}bg-success{% else %}bg-secondary{% endif %} px-3 py-2">
+                            <i class="fas fa-circle me-1" style="font-size: 0.6em;"></i>
+                            {% if lot.is_active %}Активный{% else %}Завершен{% endif %}
+                        </span>
+                    </div>
+                    <div class="col-6 text-end">
+                        {% if lot.is_active %}
+                        <div>
+                            <small class="text-muted d-block">Окончание:</small>
+                            <strong class="text-danger">
+                                <i class="fas fa-clock me-1"></i>
+                                {{ lot.end_time|date:"d.m.Y H:i" }}
+                            </strong>
+                        </div>
+                        {% else %}
+                        <small class="text-muted">
+                            Завершен {{ lot.end_time|date:"d.m.Y H:i" }}
+                        </small>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Цены -->
+            <div class="price-section mb-4">
+                <div class="row">
+                    <div class="col-6">
+                        <div class="price-card bg-light p-3 rounded-3 text-center">
+                            <small class="text-muted text-uppercase fw-bold">Стартовая цена</small>
+                            <div class="h5 text-muted mb-0">{{ lot.starting_price }} ₽</div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="price-card bg-success bg-opacity-10 p-3 rounded-3 text-center border border-success border-opacity-25">
+                            <small class="text-success text-uppercase fw-bold">Текущая цена</small>
+                            <div class="h3 text-success fw-bold mb-0">{{ lot.current_price }} ₽</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Форма ставки -->
+            {% if user.is_authenticated %}
+                {% if user.userprofile.is_approved %}
+                    {% if lot.is_active %}
+                    <div class="bid-section mb-4">
+                        <div class="card border-primary">
+                            <div class="card-header bg-primary text-white">
+                                <h6 class="mb-0">
+                                    <i class="fas fa-gavel me-2"></i>Сделать ставку
+                                </h6>
+                            </div>
+                            <div class="card-body">
+                                <form method="post" action="{% url 'place_bid' lot.id %}">
+                                    {% csrf_token %}
+                                    <div class="mb-3">
+                                        <label for="id_amount" class="form-label fw-bold">Ваша ставка:</label>
+                                        <div class="input-group input-group-lg">
+                                            <input type="number" 
+                                                   class="form-control" 
+                                                   name="amount" 
+                                                   id="id_amount"
+                                                   min="{{ lot.current_price|add:'1' }}" 
+                                                   step="1" 
+                                                   placeholder="{{ lot.current_price|add:'1' }}"
+                                                   required>
+                                            <span class="input-group-text">₽</span>
+                                        </div>
+                                        <div class="form-text">
+                                            <i class="fas fa-info-circle me-1"></i>
+                                            Минимальная ставка: <strong>{{ lot.current_price|add:'1' }} ₽</strong>
+                                        </div>
+                                    </div>
+                                    <button type="submit" class="btn btn-success btn-lg w-100 fw-bold">
+                                        <i class="fas fa-gavel me-2"></i>Сделать ставку
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-warning d-flex align-items-center">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        <div>
+                            <strong>Торги завершены</strong><br>
+                            <small>Этот лот больше не доступен для ставок</small>
+                        </div>
+                    </div>
+                    {% endif %}
+                {% else %}
+                <div class="alert alert-info d-flex align-items-center">
+                    <i class="fas fa-hourglass-half me-2"></i>
+                    <div>
+                        <strong>Аккаунт на модерации</strong><br>
+                        <small>Ваш аккаунт еще не подтвержден администратором</small>
+                    </div>
+                </div>
+                {% endif %}
+            {% else %}
+            <div class="auth-section mb-4">
+                <div class="card border-info">
+                    <div class="card-body text-center">
+                        <i class="fas fa-user-circle fa-3x text-info mb-3"></i>
+                        <h6>Войдите для участия в торгах</h6>
+                        <p class="text-muted small mb-3">Зарегистрируйтесь или войдите в свой аккаунт</p>
+                        <div class="d-grid gap-2">
+                            <a href="{% url 'login' %}" class="btn btn-primary">
+                                <i class="fas fa-sign-in-alt me-2"></i>Войти
+                            </a>
+                            <a href="{% url 'register' %}" class="btn btn-outline-primary">
+                                <i class="fas fa-user-plus me-2"></i>Регистрация
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Действия с лотом -->
+            {% if user.is_authenticated %}
+            <div class="lot-actions mb-4">
+                <div class="row g-2">
+                    <div class="col-6">
+                        <button type="button" 
+                                class="btn {% if in_wishlist %}btn-danger{% else %}btn-outline-danger{% endif %} w-100" 
+                                onclick="toggleWishlist({{ lot.pk }})" 
+                                id="wishlist-btn-{{ lot.pk }}">
+                            {% if in_wishlist %}
+                                <i class="fas fa-heart me-1"></i>В избранном
+                            {% else %}
+                                <i class="far fa-heart me-1"></i>В избранное
+                            {% endif %}
+                        </button>
+                    </div>
+                    <div class="col-6">
+                        <button type="button" 
+                                class="btn {% if is_tracking %}btn-info{% else %}btn-outline-info{% endif %} w-100" 
+                                onclick="toggleTracking({{ lot.pk }})" 
+                                id="tracking-btn-{{ lot.pk }}">
+                            {% if is_tracking %}
+                                <i class="fas fa-bell me-1"></i>Отслеживается
+                            {% else %}
+                                <i class="far fa-bell me-1"></i>Отслеживать
+                            {% endif %}
+                        </button>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Поделиться -->
+            <div class="share-section">
+                <h6 class="text-muted mb-2">Поделиться:</h6>
+                <div class="btn-group" role="group">
+                    <button type="button" class="btn btn-outline-primary btn-sm" onclick="shareVK()">
+                        <i class="fab fa-vk"></i>
+                    </button>
+                    <button type="button" class="btn btn-outline-info btn-sm" onclick="shareTelegram()">
+                        <i class="fab fa-telegram"></i>
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm" onclick="copyLink()">
+                        <i class="fas fa-link"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Описание и история ставок -->
+<div class="row mt-5">
+    <!-- Описание -->
+    <div class="col-lg-8 mb-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white border-bottom">
+                <ul class="nav nav-tabs card-header-tabs" id="lotTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="description-tab" data-bs-toggle="tab" 
+                                data-bs-target="#description" type="button" role="tab">
+                            <i class="fas fa-info-circle me-1"></i>Описание
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="details-tab" data-bs-toggle="tab" 
+                                data-bs-target="#details" type="button" role="tab">
+                            <i class="fas fa-list me-1"></i>Характеристики
+                        </button>
+                    </li>
+                </ul>
+            </div>
+            <div class="card-body">
+                <div class="tab-content" id="lotTabsContent">
+                    <div class="tab-pane fade show active" id="description" role="tabpanel">
+                        <div class="description-content">
+                            {{ lot.description|linebreaks }}
+                        </div>
+                    </div>
+                    <div class="tab-pane fade" id="details" role="tabpanel">
+                        <div class="details-content">
+                            <table class="table table-borderless">
+                                <tbody>
+                                    <tr>
+                                        <td class="fw-bold text-muted">Категория:</td>
+                                        <td>{{ lot.category }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="fw-bold text-muted">Создан:</td>
+                                        <td>{{ lot.created_at|date:"d.m.Y H:i" }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="fw-bold text-muted">Продавец:</td>
+                                        <td>{{ lot.seller.username }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="fw-bold text-muted">Просмотров:</td>
+                                        <td>{{ lot.views }}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- История ставок -->
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white">
+                <h6 class="mb-0">
+                    <i class="fas fa-history me-2"></i>История ставок
+                    <span class="badge bg-secondary ms-2">{{ bids.count }}</span>
+                </h6>
+            </div>
+            <div class="card-body p-0">
+                {% if bids %}
+                    <div class="bid-history" style="max-height: 400px; overflow-y: auto;">
+                        {% for bid in bids %}
+                        <div class="bid-item d-flex justify-content-between align-items-center p-3 {% if not forloop.last %}border-bottom{% endif %}">
+                            <div class="bid-user">
+                                <div class="d-flex align-items-center">
+                                    <div class="avatar-circle bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-2" 
+                                         style="width: 32px; height: 32px; font-size: 0.8em;">
+                                        {{ bid.user.username|first|upper }}
+                                    </div>
+                                    <div>
+                                        <div class="fw-bold">{{ bid.user.username }}</div>
+                                        <small class="text-muted">{{ bid.created_at|date:"d.m H:i" }}</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="bid-amount">
+                                <span class="badge bg-success fs-6 px-3 py-2">{{ bid.amount }} ₽</span>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-gavel fa-3x text-muted mb-3"></i>
+                        <p class="text-muted">Ставок пока нет</p>
+                        <small class="text-muted">Станьте первым участником торгов!</small>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно для просмотра изображений -->
+<div class="modal fade" id="imageModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">{{ lot.title }}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-0">
+                <div id="modalCarousel" class="carousel slide" data-bs-ride="carousel">
+                    <div class="carousel-inner">
+                        {% for image in lot.images.all %}
+                        <div class="carousel-item {% if forloop.first %}active{% endif %}">
+                            <img src="{{ image.image.url }}" class="d-block w-100" alt="{{ lot.title }}">
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% if lot.images.count > 1 %}
+                    <button class="carousel-control-prev" type="button" data-bs-target="#modalCarousel" data-bs-slide="prev">
+                        <span class="carousel-control-prev-icon"></span>
+                    </button>
+                    <button class="carousel-control-next" type="button" data-bs-target="#modalCarousel" data-bs-slide="next">
+                        <span class="carousel-control-next-icon"></span>
+                    </button>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.thumbnail-image {
+    border: 2px solid transparent;
+    transition: all 0.3s ease;
+}
+
+.thumbnail-image:hover,
+.thumbnail-image.active {
+    border-color: #0d6efd;
+    transform: scale(1.05);
+}
+
+.price-card {
+    transition: transform 0.2s ease;
+}
+
+.price-card:hover {
+    transform: translateY(-2px);
+}
+
+.bid-item:hover {
+    background-color: rgba(0,0,0,0.02);
+}
+
+.avatar-circle {
+    font-weight: bold;
+}
+
+.description-content {
+    line-height: 1.6;
+}
+
+.description-content p {
+    margin-bottom: 1rem;
+}
+</style>
+
+<script>
+// Получаем CSRF токен
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+const csrftoken = getCookie('csrftoken');
+
+// Смена основного изображения
+function changeMainImage(index) {
+    const carousel = new bootstrap.Carousel(document.getElementById('lotCarousel'));
+    carousel.to(index);
+    
+    // Обновляем активную миниатюру
+    document.querySelectorAll('.thumbnail-image').forEach((img, i) => {
+        img.classList.toggle('active', i === index);
+    });
+}
+
+// Синхронизация модального окна с основной каруселью
+document.getElementById('imageModal').addEventListener('show.bs.modal', function (event) {
+    const slideIndex = event.relatedTarget.getAttribute('data-bs-slide-to');
+    const modalCarousel = new bootstrap.Carousel(document.getElementById('modalCarousel'));
+    modalCarousel.to(parseInt(slideIndex));
+});
+
+// Функция для добавления/удаления из избранного
+function toggleWishlist(lotId) {
+    fetch(`/lot/${lotId}/wishlist/`, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': csrftoken,
+            'Content-Type': 'application/json',
+        },
+    })
+    .then(response => response.json())
+    .then(data => {
+        const btn = document.getElementById(`wishlist-btn-${lotId}`);
+        if (data.in_wishlist) {
+            btn.className = 'btn btn-danger w-100';
+            btn.innerHTML = '<i class="fas fa-heart me-1"></i>В избранном';
+        } else {
+            btn.className = 'btn btn-outline-danger w-100';
+            btn.innerHTML = '<i class="far fa-heart me-1"></i>В избранное';
+        }
+        showToast(data.message, 'success');
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showToast('Произошла ошибка', 'error');
+    });
+}
+
+// Функция для отслеживания лота
+function toggleTracking(lotId) {
+    fetch(`/lot/${lotId}/tracking/`, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': csrftoken,
+            'Content-Type': 'application/json',
+        },
+    })
+    .then(response => response.json())
+    .then(data => {
+        const btn = document.getElementById(`tracking-btn-${lotId}`);
+        if (data.is_tracking) {
+            btn.className = 'btn btn-info w-100';
+            btn.innerHTML = '<i class="fas fa-bell me-1"></i>Отслеживается';
+        } else {
+            btn.className = 'btn btn-outline-info w-100';
+            btn.innerHTML = '<i class="far fa-bell me-1"></i>Отслеживать';
+        }
+        showToast(data.message, 'success');
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showToast('Произошла ошибка', 'error');
+    });
+}
+
+// Функции для шаринга
+function shareVK() {
+    const url = encodeURIComponent(window.location.href);
+    const title = encodeURIComponent('{{ lot.title }}');
+    window.open(`https://vk.com/share.php?url=${url}&title=${title}`, '_blank');
+}
+
+function shareTelegram() {
+    const url = encodeURIComponent(window.location.href);
+    const text = encodeURIComponent('{{ lot.title }} - {{ lot.current_price }} ₽');
+    window.open(`https://t.me/share/url?url=${url}&text=${text}`, '_blank');
+}
+
+function copyLink() {
+    navigator.clipboard.writeText(window.location.href).then(() => {
+        showToast('Ссылка скопирована!', 'success');
+    });
+}
+
+// Функция для показа toast уведомлений
+function showToast(message, type) {
+    const toastContainer = document.getElementById('toast-container') || createToastContainer();
+    const toastId = 'toast-' + Date.now();
+    const bgClass = type === 'success' ? 'bg-success' : 'bg-danger';
+    
+    const toastHtml = `
+        <div id="${toastId}" class="toast align-items-center text-white ${bgClass} border-0" role="alert">
+            <div class="d-flex">
+                <div class="toast-body">
+                    <i class="fas fa-${type === 'success' ? 'check' : 'exclamation-triangle'} me-2"></i>
+                    ${message}
+                </div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+            </div>
+        </div>
+    `;
+    
+    toastContainer.insertAdjacentHTML('beforeend', toastHtml);
+    const toastElement = document.getElementById(toastId);
+    const toast = new bootstrap.Toast(toastElement);
+    toast.show();
+    
+    // Удаляем toast после скрытия
+    toastElement.addEventListener('hidden.bs.toast', () => {
+        toastElement.remove();
+    });
+}
+
+function createToastContainer() {
+    const container = document.createElement('div');
+    container.id = 'toast-container';
+    container.className = 'toast-container position-fixed top-0 end-0 p-3';
+    container.style.zIndex = '1055';
+    document.body.appendChild(container);
+    return container;
+}
+</script>
+
+{% endblock %}

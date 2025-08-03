@@ -1,0 +1,462 @@
+{% extends 'base.html' %}
+
+{% block title %}Чат: {{ chat.subject }} - Аукцион{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-xl-8 col-lg-10 col-md-12">
+            <div class="card shadow-lg border-0 h-100">
+                <!-- Chat Header -->
+                <div class="card-header bg-primary text-white py-3">
+                    <div class="row align-items-center">
+                        <div class="col">
+                            <h5 class="mb-1 fw-bold">
+                                <i class="fas fa-comments me-2"></i>
+                                {{ chat.subject }}
+                            </h5>
+                            <div class="d-flex align-items-center">
+                                <div class="d-flex align-items-center me-3">
+                                    <div class="bg-light rounded-circle d-flex align-items-center justify-content-center me-2" 
+                                         style="width: 32px; height: 32px;">
+                                        <span class="text-primary fw-bold">{{ chat.user.username|first|upper }}</span>
+                                    </div>
+                                    <small class="text-white-50">{{ chat.user.username }}</small>
+                                </div>
+                                <i class="fas fa-exchange-alt text-white-50 me-3"></i>
+                                <div class="d-flex align-items-center">
+                                    <div class="bg-light rounded-circle d-flex align-items-center justify-content-center me-2" 
+                                         style="width: 32px; height: 32px;">
+                                        <span class="text-primary fw-bold">{{ chat.admin.username|first|upper }}</span>
+                                    </div>
+                                    <small class="text-white-50">{{ chat.admin.username }}</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <span class="badge bg-success" id="status-indicator">
+                                <i class="fas fa-circle me-1" style="font-size: 8px;"></i>
+                                Онлайн
+                            </span>
+                            <!-- Auto-refresh indicator -->
+                            <span class="badge bg-info ms-2" id="refresh-indicator">
+                                <i class="fas fa-sync-alt me-1"></i>
+                                <span id="refresh-countdown">0</span>с
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chat Messages -->
+                <div class="card-body p-0" style="height: 500px; overflow-y: auto; background-color: #f8f9fa;" id="chat-messages">
+                    {% if chat_messages %}
+                        {% for message in  chat_messages %}
+                        <div class="p-3 {% if message.sender == request.user %}text-end{% endif %}" data-message-id="{{ message.id }}">
+                            <div class="d-inline-flex align-items-end {% if message.sender == request.user %}flex-row-reverse{% endif %}" style="max-width: 75%;">
+                                <!-- Avatar -->
+                                <div class="{% if message.sender == request.user %}bg-primary{% else %}bg-secondary{% endif %} rounded-circle d-flex align-items-center justify-content-center text-white fw-bold {% if message.sender == request.user %}ms-2{% else %}me-2{% endif %}" 
+                                     style="width: 40px; height: 40px; min-width: 40px;">
+                                    {{ message.sender.username|first|upper }}
+                                </div>
+                                
+                                <!-- Message Bubble -->
+                                <div class="{% if message.sender == request.user %}bg-primary text-white{% else %}bg-white border{% endif %} rounded-3 p-3 shadow-sm position-relative">
+                                    <!-- Message Arrow -->
+                                    <div class="position-absolute {% if message.sender == request.user %}end-0 me-n1{% else %}start-0 ms-n1{% endif %}" 
+                                         style="top: 15px; width: 0; height: 0; 
+                                                border-top: 8px solid transparent; 
+                                                border-bottom: 8px solid transparent;
+                                                {% if message.sender == request.user %}
+                                                    border-left: 8px solid var(--bs-primary);
+                                                {% else %}
+                                                    border-right: 8px solid #dee2e6;
+                                                {% endif %}">
+                                    </div>
+                                    
+                                    <!-- Message Content -->
+                                    <div class="mb-2">
+                                        {{ message.message|linebreaks }}
+                                    </div>
+                                    
+                                    <!-- Message Meta -->
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <small class="{% if message.sender == request.user %}text-white-50{% else %}text-muted{% endif %} fw-medium">
+                                            {{ message.sender.username }}
+                                        </small>
+                                        <small class="{% if message.sender == request.user %}text-white-50{% else %}text-muted{% endif %}">
+                                            {{ message.created_at|date:"H:i" }}
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="d-flex flex-column align-items-center justify-content-center h-100 text-muted">
+                            <i class="fas fa-comments fa-3x mb-3 opacity-50"></i>
+                            <h5 class="mb-2">Нет сообщений</h5>
+                            <p class="text-center">Начните беседу, отправив первое сообщение</p>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Chat Input -->
+                <div class="card-footer bg-white border-top">
+                    <form method="post" id="chat-form">
+                        {% csrf_token %}
+                        <div class="input-group">
+                            <textarea name="message" 
+                                      class="form-control border-0 shadow-none" 
+                                      placeholder="Введите сообщение..." 
+                                      rows="1" 
+                                      style="resize: none; max-height: 120px;"
+                                      id="message-input"></textarea>
+                            <button type="submit" class="btn btn-primary px-4">
+                                <i class="fas fa-paper-plane"></i>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Audio element for notifications -->
+<audio id="notification-sound" preload="auto">
+    <source src="{% load static %}{% static 'sound/message.mp3' %}" type="audio/mpeg">
+    Your browser does not support the audio element.
+</audio>
+
+<style>
+/* Custom Scrollbar */
+#chat-messages::-webkit-scrollbar {
+    width: 6px;
+}
+
+#chat-messages::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 10px;
+}
+
+#chat-messages::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 10px;
+}
+
+#chat-messages::-webkit-scrollbar-thumb:hover {
+    background: #a8a8a8;
+}
+
+/* Message animations */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.message-animation {
+    animation: fadeInUp 0.3s ease-out;
+}
+
+.new-message {
+    animation: fadeInUp 0.5s ease-out;
+    background: linear-gradient(90deg, rgba(13,202,240,0.1) 0%, rgba(13,202,240,0) 100%);
+    border-radius: 10px;
+    margin: 5px 0;
+}
+
+/* Refresh indicator animation */
+@keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+.refreshing .fa-sync-alt {
+    animation: spin 1s linear infinite;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .card-body {
+        height: 400px !important;
+    }
+    
+    .d-inline-flex {
+        max-width: 90% !important;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const chatMessages = document.getElementById('chat-messages');
+    const chatForm = document.getElementById('chat-form');
+    const messageInput = document.getElementById('message-input');
+    const refreshIndicator = document.getElementById('refresh-indicator');
+    const refreshCountdown = document.getElementById('refresh-countdown');
+    const statusIndicator = document.getElementById('status-indicator');
+    const notificationSound = document.getElementById('notification-sound');
+    
+    // Chat configuration
+    const REFRESH_INTERVAL = 2000; // 15 seconds
+    const CHAT_ID = {{ chat.id }};
+    const CURRENT_USER_ID = {{ request.user.id }};
+    
+    // State variables
+    let refreshTimer = null;
+    let countdownTimer = null;
+    let isTyping = false;
+    let lastMessageCount = {{ chat_messages.count }};
+    let lastMessageId = {% if chat_messages %}{{ chat_messages.last.id }}{% else %}0{% endif %};
+    let countdownSeconds = REFRESH_INTERVAL/1000;
+    
+    // Auto-scroll to bottom
+    function scrollToBottom() {
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+    
+    // Play notification sound
+    function playNotificationSound() {
+        try {
+            notificationSound.currentTime = 0;
+            const playPromise = notificationSound.play();
+            if (playPromise !== undefined) {
+                playPromise.catch(error => {
+                    console.log('Audio play failed:', error);
+                });
+            }
+        } catch (error) {
+            console.log('Audio error:', error);
+        }
+    }
+    
+    // Check for new messages via AJAX
+    function checkForNewMessages() {
+        if (isTyping) {
+            console.log('User is typing, skipping refresh');
+            return;
+        }
+        
+        refreshIndicator.classList.add('refreshing');
+        statusIndicator.innerHTML = '<i class="fas fa-circle me-1" style="font-size: 8px;"></i>Обновление...';
+        statusIndicator.className = 'badge bg-warning';
+        
+        fetch(`/chat/{{ chat.id }}/check-messages/?last_id=${lastMessageId}`, {
+            method: 'GET',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'Content-Type': 'application/json',
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            refreshIndicator.classList.remove('refreshing');
+            statusIndicator.innerHTML = '<i class="fas fa-circle me-1" style="font-size: 8px;"></i>Онлайн';
+            statusIndicator.className = 'badge bg-success';
+            
+            if (data.has_new_messages) {
+                console.log(`Found ${data.new_messages.length} new messages`);
+                
+                // Add new messages to chat
+                data.new_messages.forEach(message => {
+                    addNewMessage(message);
+                    
+                    // Play sound only for messages from other users
+                    if (message.sender_id !== CURRENT_USER_ID) {
+                        playNotificationSound();
+                    }
+                });
+                
+                // Update last message tracking
+                if (data.new_messages.length > 0) {
+                    lastMessageId = data.new_messages[data.new_messages.length - 1].id;
+                    lastMessageCount += data.new_messages.length;
+                }
+                
+                scrollToBottom();
+            }
+        })
+        .catch(error => {
+            console.error('Error checking for new messages:', error);
+            refreshIndicator.classList.remove('refreshing');
+            statusIndicator.innerHTML = '<i class="fas fa-circle me-1" style="font-size: 8px;"></i>Ошибка';
+            statusIndicator.className = 'badge bg-danger';
+        });
+    }
+    
+    // Add new message to chat UI
+    function addNewMessage(messageData) {
+        const isOwn = messageData.sender_id === CURRENT_USER_ID;
+        const messageTime = new Date(messageData.created_at).toLocaleTimeString('ru-RU', {
+            hour: '2-digit', 
+            minute: '2-digit'
+        });
+        
+        const messageHtml = `
+            <div class="p-3 ${isOwn ? 'text-end' : ''} new-message" data-message-id="${messageData.id}">
+                <div class="d-inline-flex align-items-end ${isOwn ? 'flex-row-reverse' : ''}" style="max-width: 75%;">
+                    <div class="${isOwn ? 'bg-primary ms-2' : 'bg-secondary me-2'} rounded-circle d-flex align-items-center justify-content-center text-white fw-bold" 
+                         style="width: 40px; height: 40px; min-width: 40px;">
+                        ${messageData.sender_name.charAt(0).toUpperCase()}
+                    </div>
+                    
+                    <div class="${isOwn ? 'bg-primary text-white' : 'bg-white border'} rounded-3 p-3 shadow-sm position-relative">
+                        <div class="position-absolute ${isOwn ? 'end-0 me-n1' : 'start-0 ms-n1'}" 
+                             style="top: 15px; width: 0; height: 0; 
+                                    border-top: 8px solid transparent; 
+                                    border-bottom: 8px solid transparent;
+                                    ${isOwn ? 'border-left: 8px solid var(--bs-primary);' : 'border-right: 8px solid #dee2e6;'}">
+                        </div>
+                        
+                        <div class="mb-2">
+                            ${messageData.message.replace(/\n/g, '<br>')}
+                        </div>
+                        
+                        <div class="d-flex justify-content-between align-items-center">
+                            <small class="${isOwn ? 'text-white-50' : 'text-muted'} fw-medium">
+                                ${messageData.sender_name}
+                            </small>
+                            <small class="${isOwn ? 'text-white-50' : 'text-muted'}">
+                                ${messageTime}
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        // Remove empty state if exists
+        const emptyState = chatMessages.querySelector('.d-flex.flex-column');
+        if (emptyState) {
+            emptyState.remove();
+        }
+        
+        chatMessages.insertAdjacentHTML('beforeend', messageHtml);
+        
+        // Remove new-message class after animation
+        setTimeout(() => {
+            const newMsg = chatMessages.querySelector(`[data-message-id="${messageData.id}"]`);
+            if (newMsg) {
+                newMsg.classList.remove('new-message');
+            }
+        }, 500);
+    }
+    
+    // Start refresh countdown
+    function startCountdown() {
+        countdownSeconds = REFRESH_INTERVAL/1000;
+        refreshCountdown.textContent = countdownSeconds;
+        
+        countdownTimer = setInterval(() => {
+            countdownSeconds--;
+            refreshCountdown.textContent = countdownSeconds;
+            
+            if (countdownSeconds <= 0) {
+                clearInterval(countdownTimer);
+            }
+        }, 1000);
+    }
+    
+    // Start auto-refresh cycle
+    function startAutoRefresh() {
+        // Clear existing timers
+        if (refreshTimer) clearInterval(refreshTimer);
+        if (countdownTimer) clearInterval(countdownTimer);
+        
+        // Start countdown
+        startCountdown();
+        
+        // Set up refresh interval
+        refreshTimer = setInterval(() => {
+            if (!isTyping) {
+                checkForNewMessages();
+                startCountdown();
+            } else {
+                console.log('Skipping refresh - user is typing');
+                // Reset countdown when skipping
+                countdownSeconds = REFRESH_INTERVAL/1000;
+                refreshCountdown.textContent = countdownSeconds;
+            }
+        }, REFRESH_INTERVAL);
+    }
+    
+    // Handle typing detection
+    let typingTimer;
+    messageInput.addEventListener('input', function() {
+        isTyping = true;
+        
+        // Auto-resize textarea
+        this.style.height = 'auto';
+        this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+        
+        // Clear existing typing timer
+        clearTimeout(typingTimer);
+        
+        // Set timer to detect when user stops typing
+        typingTimer = setTimeout(() => {
+            isTyping = false;
+            console.log('User stopped typing');
+        }, 2000); // 2 seconds after last keystroke
+    });
+    
+    // Handle form submission
+    chatForm.addEventListener('submit', function(e) {
+        if (!messageInput.value.trim()) {
+            e.preventDefault();
+            messageInput.focus();
+            return;
+        }
+        
+        // User is no longer typing after sending
+        isTyping = false;
+        clearTimeout(typingTimer);
+        
+        // Reset refresh cycle after sending message
+        setTimeout(() => {
+            startAutoRefresh();
+        }, 1000);
+    });
+    
+    // Send message on Enter (not Shift+Enter)
+    messageInput.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            if (this.value.trim()) {
+                chatForm.submit();
+            }
+        }
+    });
+    
+    // Handle page visibility change
+    document.addEventListener('visibilitychange', function() {
+        if (document.hidden) {
+            // Page is hidden, stop auto-refresh
+            if (refreshTimer) clearInterval(refreshTimer);
+            if (countdownTimer) clearInterval(countdownTimer);
+            console.log('Page hidden - stopping auto-refresh');
+        } else {
+            // Page is visible, restart auto-refresh
+            console.log('Page visible - restarting auto-refresh');
+            checkForNewMessages(); // Check immediately
+            startAutoRefresh();
+        }
+    });
+    
+    // Initialize
+    scrollToBottom();
+    messageInput.focus();
+    startAutoRefresh();
+    
+    // Check for new messages immediately on page load
+    setTimeout(checkForNewMessages, 1000);
+    
+    console.log('Chat auto-refresh initialized');
+});
+</script>
+{% endblock %}

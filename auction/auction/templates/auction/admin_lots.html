@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+
+{% block title %}Управление лотами - Аукцион{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center">
+            <h2>Управление лотами</h2>
+            <a href="{% url 'add_lot' %}" class="btn btn-success">
+                <i class="fas fa-plus"></i> Добавить лот
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Название</th>
+                                <th>Категория</th>
+                                <th>Стартовая цена</th>
+                                <th>Текущая цена</th>
+                                <th>Статус</th>
+                                <th>Просмотры</th>
+                                <th>Дата создания</th>
+                                <th>Действия</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for lot in lots %}
+                            <tr>
+                                <td>{{ lot.id }}</td>
+                                <td>
+                                    <a href="{% url 'lot_detail' lot.pk %}">{{ lot.title }}</a>
+                                </td>
+                                <td>{{ lot.category }}</td>
+                                <td>{{ lot.starting_price }} ₽</td>
+                                <td>{{ lot.current_price }} ₽</td>
+                                <td>
+                                    <span class="badge {% if lot.is_active %}bg-success{% else %}bg-secondary{% endif %}">
+                                        {% if lot.is_active %}Активный{% else %}Неактивный{% endif %}
+                                    </span>
+                                </td>
+                                <td>{{ lot.views }}</td>
+                                <td>{{ lot.created_at|date:"d.m.Y H:i" }}</td>
+                                <td>
+                                    <div class="btn-group" role="group">
+                                        <a href="{% url 'add_lot_images' lot.id %}" class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-images"></i>
+                                        </a>
+                                        <a href="{% url 'lot_detail' lot.pk %}" class="btn btn-sm btn-outline-info">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="9" class="text-center">Лотов пока нет</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

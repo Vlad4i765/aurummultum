@@ -1,0 +1,597 @@
+{% extends 'base.html' %}
+
+{% block title %}Главная - AurumMultum{% endblock %}
+
+{% block content %}
+{% load static %}
+
+<!-- Hero Section -->
+<section class="hero-section bg-gradient-primary text-white py-5 mb-5"  
+         style="background: linear-gradient(135deg, #ffeb99 0%, #b38600 100%); border-radius: 15px;"> 
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6"> 
+                <h1 class="display-3 fw-bold mb-4 animate__animated animate__fadeInLeft"> 
+                    Добро пожаловать на <span class="text-warning">AurumMultum!</span> 
+                </h1>
+                <p class="lead mb-4 animate__animated animate__fadeInLeft animate__delay-1s">
+                    Откройте для себя уникальные лоты, участвуйте в торгах и находите настоящие сокровища. 
+                    Ваш идеальный товар ждет именно вас!
+                </p>
+                <div class="d-flex gap-3 animate__animated animate__fadeInUp animate__delay-2s">
+                    <a href="/search" class="btn btn-warning btn-lg px-4 py-2 fw-bold">
+                        <i class="fas fa-search me-2"></i>Смотреть лоты
+                    </a>
+                    {% if not user.is_authenticated %}
+                    <a href="{% url 'register' %}" class="btn btn-outline-light btn-lg px-4 py-2">
+                        <i class="fas fa-user-plus me-2"></i>Регистрация
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="col-lg-6 text-center">
+    <div id="slider" class="hero-image animate__animated animate__fadeInRight" 
+         style="background: rgba(255, 255, 255, 0.15); padding: 15px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2); max-width: 440px; margin: auto;">
+        <img id="slider-image" src="{% static 'images/slide1.jpg' %}" alt="Описание 1" 
+             style="width: 100%; height: 250px; object-fit: cover; border-radius: 12px; opacity: 1; transition: opacity 1s ease;">
+        <h4 id="slider-title" style="margin-top: 15px; color: #000; font-weight: 700; opacity: 1; transition: opacity 1s ease;">
+            Аметистовые серьги-жирандоли
+        </h4>
+        <p id="slider-desc" style="color: #fff; opacity: 1; transition: opacity 1s ease;">
+            В 1750 году на Урале нашли великолепные аметисты, из которых Екатерина заказала серьги-жирандоли.
+        </p>
+    </div>
+</div>
+
+
+        </div>
+    </div> 
+</section>
+
+<script>
+    const slides = [
+        {
+            img: "{% static 'images/slide1.jpg' %}",
+            title: "Аметистовые серьги-жирандоли",
+            desc: "В 1750 году на Урале нашли великолепные аметисты, из которых Екатерина заказала серьги-жирандоли."
+        },
+        {
+            img: "{% static 'images/slide2.jpg' %}",
+            title: "Книга двух начал",
+            desc: "Еретическая рукопись катаров XII–XIII вв., утверждающая о равенстве Бога и дьявола."
+        },
+        {
+            img: "{% static 'images/slide3.jpg' %}",
+            title: "Четыре времени суток",
+            desc: "Загадочная коллекция картин Рене Магритта, сочетающая реальность и иллюзию."
+        }
+    ];
+
+    let currentIndex = 0;
+    const imageEl = document.getElementById('slider-image');
+    const titleEl = document.getElementById('slider-title');
+    const descEl = document.getElementById('slider-desc');
+
+    function fadeOutIn(newIndex) {
+        imageEl.style.opacity = 0;
+        titleEl.style.opacity = 0;
+        descEl.style.opacity = 0;
+
+        setTimeout(() => {
+            imageEl.src = slides[newIndex].img;
+            imageEl.alt = slides[newIndex].title;
+            titleEl.textContent = slides[newIndex].title;
+            descEl.textContent = slides[newIndex].desc;
+
+            imageEl.style.opacity = 1;
+            titleEl.style.opacity = 1;
+            descEl.style.opacity = 1;
+        }, 1000);
+    }
+
+    setInterval(() => {
+        currentIndex = (currentIndex + 1) % slides.length;
+        fadeOutIn(currentIndex);
+    }, 7000);
+</script>
+
+
+
+
+<style>
+.stat-card {
+    position: relative;
+    border-radius: 1rem !important;
+    overflow: hidden;
+    color: black;
+    box-shadow: 0 0 10px rgba(184, 134, 11, 0.5);
+
+    /* Пятикратный повтор градиента светло-золотого и темно-золотого */
+    background: linear-gradient(
+        135deg,
+        #fff8dc 0%,    /* светло-золотой */
+        #b8860b 20%,   /* темно-золотой */
+        #fff8dc 40%,   /* светло-золотой */
+        #b8860b 60%,   /* темно-золотой */
+        #fff8dc 80%,   /* светло-золотой */
+        #b8860b 100%   /* темно-золотой */
+    );
+}
+
+/* Легкий блеск сверху для объема */
+.stat-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.4) 0%, transparent 60%);
+    mix-blend-mode: screen;
+    z-index: 1;
+}
+</style>
+
+
+<section class="stats-section mb-5">
+    <div class="container">
+        <div class="row text-center">
+            <div class="col-md-3 col-6 mb-4">
+                <div class="stat-card p-4 h-100 bg-light rounded-4 shadow-sm">
+                    <i class="fas fa-hammer fa-3x text-primary mb-3"></i>
+                    <h3 class="fw-bold text-primary">{{ total_lots|default:0 }}</h3>
+                    <p class="text-muted mb-0">Активных лотов</p>
+                </div>
+            </div>
+            <div class="col-md-3 col-6 mb-4">
+                <div class="stat-card p-4 h-100 bg-light rounded-4 shadow-sm">
+                    <i class="fas fa-users fa-3x text-success mb-3"></i>
+                    <h3 class="fw-bold text-success">{{ total_users|default:0 }}</h3>
+                    <p class="text-muted mb-0">Участников</p>
+                </div>
+            </div>
+            <div class="col-md-3 col-6 mb-4">
+                <div class="stat-card p-4 h-100 bg-light rounded-4 shadow-sm">
+                    <i class="fas fa-chart-line fa-3x text-warning mb-3"></i>
+                    <h3 class="fw-bold text-warning">{{ total_bids|default:0 }}</h3>
+                    <p class="text-muted mb-0">Ставок сделано</p>
+                </div>
+            </div>
+            <div class="col-md-3 col-6 mb-4">
+                <div class="stat-card p-4 h-100 bg-light rounded-4 shadow-sm">
+                    <i class="fas fa-trophy fa-3x text-danger mb-3"></i>
+                    <h3 class="fw-bold text-danger">{{ completed_auctions|default:0 }}</h3>
+                    <p class="text-muted mb-0">Завершенных торгов</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Most Popular Lot -->
+{% if most_viewed_lot %}
+<section class="featured-lot mb-5">
+    <div class="container">
+        <div class="text-center mb-4">
+            <h2 class="display-5 fw-bold text-dark">
+                <i class="fas fa-fire text-warning me-2"></i>
+                Хит продаж
+            </h2>
+            <p class="lead text-muted">Самый популярный лот этой недели</p>
+        </div>
+        
+        <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+            <div class="row g-0">
+                <div class="col-md-6">
+                    <div class="position-relative">
+                        {% if most_viewed_lot.images.first %}
+                            <img src="{{ most_viewed_lot.images.first.image.url }}" 
+                                 class="img-fluid w-100" alt="{{ most_viewed_lot.title }}" 
+                                 style="height: 400px; object-fit: cover;">
+                        {% else %}
+                            <div class="bg-gradient-secondary d-flex align-items-center justify-content-center" style="height: 400px;">
+                                <i class="fas fa-image fa-5x text-white opacity-50"></i>
+                            </div>
+                        {% endif %}
+                        <div class="position-absolute top-0 start-0 m-3">
+                            <span class="badge bg-warning text-dark px-3 py-2 rounded-pill">
+                                <i class="fas fa-crown me-1"></i>Популярное
+                            </span>
+                        </div>
+                        <div class="position-absolute bottom-0 end-0 m-3">
+                            <span class="badge bg-dark px-3 py-2 rounded-pill">
+                                <i class="fas fa-eye me-1"></i>{{ most_viewed_lot.views }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card-body p-5 h-100 d-flex flex-column">
+                        <h3 class="card-title fw-bold mb-3">{{ most_viewed_lot.title }}</h3>
+                        <p class="card-text text-muted mb-4">{{ most_viewed_lot.description|truncatewords:25 }}</p>
+                        
+                        <div class="price-section mb-4">
+                            <div class="row">
+                                <div class="col-6">
+                                    <small class="text-muted text-uppercase fw-bold">Текущая цена</small>
+                                    <h4 class="text-primary fw-bold mb-0">{{ most_viewed_lot.current_price }} ₽</h4>
+                                </div>
+                                <div class="col-6">
+                                    <small class="text-muted text-uppercase fw-bold">Окончание</small>
+                                    <p class="fw-bold mb-0 text-danger">
+                                        <i class="fas fa-clock me-1"></i>
+                                        {{ most_viewed_lot.end_time|timeuntil }}
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-auto">
+                            <a href="{% url 'lot_detail' most_viewed_lot.pk %}" 
+                               class="btn btn-primary btn-lg w-100 rounded-pill">
+                                <i class="fas fa-gavel me-2"></i>Участвовать в торгах
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Active Lots Section -->
+<section class="active-lots mb-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="display-5 fw-bold text-dark">Активные лоты</h2>
+            <p class="lead text-muted">Выберите то, что вам по душе</p>
+        </div>
+
+        <div class="row">
+            {% for lot in page_obj %}
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="card lot-card h-100 border-0 shadow-sm rounded-4 overflow-hidden position-relative">
+                    <!-- Lot Image -->
+                    <div class="position-relative">
+                        {% if lot.images.first %}
+                            <img src="{{ lot.images.first.image.url }}" 
+                                 class="card-img-top" alt="{{ lot.title }}" 
+                                 style="height: 250px; object-fit: cover;">
+                        {% else %}
+                            <div class="card-img-top bg-gradient-light d-flex align-items-center justify-content-center" 
+                                 style="height: 250px;">
+                                <i class="fas fa-image fa-4x text-muted opacity-50"></i>
+                            </div>
+                        {% endif %}
+                        
+                        <!-- Views Badge -->
+                        <div class="position-absolute top-0 end-0 m-3">
+                            <span class="badge bg-dark bg-opacity-75 px-2 py-1 rounded-pill">
+                                <i class="fas fa-eye me-1"></i>{{ lot.views }}
+                            </span>
+                        </div>
+                        
+                        <!-- Time Left Badge -->
+                        <div class="position-absolute bottom-0 start-0 m-3">
+                            <span class="badge bg-danger px-2 py-1 rounded-pill">
+                                <i class="fas fa-clock me-1"></i>{{ lot.end_time|timeuntil }}
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <!-- Card Body -->
+                    <div class="card-body p-4 d-flex flex-column">
+                        <h5 class="card-title fw-bold mb-2">{{ lot.title }}</h5>
+                        <p class="card-text text-muted mb-3">{{ lot.description|truncatewords:12 }}</p>
+                        
+                        <!-- Price Section -->
+                        <div class="price-section mb-3">
+                            <small class="text-muted text-uppercase fw-bold">Текущая цена</small>
+                            <h4 class="text-primary fw-bold mb-0">{{ lot.current_price }} ₽</h4>
+                        </div>
+                        
+                        <!-- Action Buttons -->
+                        <div class="mt-auto">
+                            <div class="d-grid gap-2">
+                                <a href="{% url 'lot_detail' lot.pk %}" 
+                                   class="btn btn-primary rounded-pill">
+                                    <i class="fas fa-eye me-2"></i>Подробнее
+                                </a>
+                                
+                                {% if user.is_authenticated %}
+                                <div class="btn-group" role="group">
+                                    <button type="button" 
+                                            class="btn btn-outline-danger btn-sm rounded-start-pill" 
+                                            onclick="toggleWishlist({{ lot.pk }})" 
+                                            id="wishlist-btn-{{ lot.pk }}">
+                                        {% if lot.pk in user.wishlist_lot_ids %}
+                                            <i class="fas fa-heart"></i>
+                                        {% else %}
+                                            <i class="far fa-heart"></i>
+                                        {% endif %}
+                                    </button>
+                                    <button type="button" 
+                                            class="btn btn-outline-info btn-sm rounded-end-pill" 
+                                            onclick="toggleTracking({{ lot.pk }})" 
+                                            id="tracking-btn-{{ lot.pk }}">
+                                        {% if lot.pk in user.tracking_lot_ids %}
+                                            <i class="fas fa-bell"></i>
+                                        {% else %}
+                                            <i class="far fa-bell"></i>
+                                        {% endif %}
+                                    </button>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12">
+                <div class="text-center py-5">
+                    <div class="empty-state">
+                        <i class="fas fa-box-open fa-5x text-muted mb-4 opacity-50"></i>
+                        <h3 class="text-muted fw-bold">Активных лотов пока нет</h3>
+                        <p class="text-muted lead">Следите за обновлениями!</p>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<style>
+.feature-card {
+    border-radius: 25px;
+    background: linear-gradient(to right, #b8860b, #ffd700);
+    color: white; /* белый цвет текста внутри карточек */
+}
+
+/* Иконки оставим без изменения цвета */
+.feature-card .feature-icon i {
+    color: inherit;
+}
+
+/* Белый текст заголовков и параграфов внутри карточек */
+.feature-card h5,
+.feature-card p {
+    color: white;
+}
+
+/* Заголовок "Почему выбирают нас?" черный */
+.features-section .main-title {
+    color: black;
+}
+
+/* Подзаголовок "Преимущества нашей аукционной платформы" — белый */
+.features-section .sub-title {
+    color: white;
+}
+</style>
+
+<section class="features-section py-5 mb-5" style=" 
+    position: relative; 
+    background-image: url('/static/images/gold-spots.png');
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-position: center;
+    border-radius: 20px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    overflow: hidden;
+">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="display-5 fw-bold main-title">Почему выбирают нас?</h2>
+            <p class="lead sub-title">Преимущества нашей аукционной платформы</p>
+        </div>
+
+        <div class="row">
+            <div class="col-lg-3 col-md-6 mb-4">
+                <div class="feature-card text-center p-4 rounded-4 shadow-sm">
+                    <div class="feature-icon mb-3">
+                        <i class="fas fa-shield-alt fa-3x text-primary"></i>
+                    </div>
+                    <h5 class="fw-bold">Безопасность</h5>
+                    <p>Все транзакции защищены современными технологиями шифрования</p>
+                </div>
+            </div>
+            <!-- остальные карточки -->
+            <div class="col-lg-3 col-md-6 mb-4">
+                <div class="feature-card text-center p-4 rounded-4 shadow-sm">
+                    <div class="feature-icon mb-3">
+                        <i class="fas fa-clock fa-3x text-success"></i>
+                    </div>
+                    <h5 class="fw-bold">24/7 Доступность</h5>
+                    <p>Участвуйте в торгах в любое время дня и ночи</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 mb-4">
+                <div class="feature-card text-center p-4 rounded-4 shadow-sm">
+                    <div class="feature-icon mb-3">
+                        <i class="fas fa-users fa-3x text-warning"></i>
+                    </div>
+                    <h5 class="fw-bold">Сообщество</h5>
+                    <p>Присоединяйтесь к тысячам активных участников</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 mb-4">
+                <div class="feature-card text-center p-4 rounded-4 shadow-sm">
+                    <div class="feature-icon mb-3">
+                        <i class="fas fa-mobile-alt fa-3x text-info"></i>
+                    </div>
+                    <h5 class="fw-bold">Мобильность</h5>
+                    <p>Удобный интерфейс для всех устройств</p>
+                </div>
+            </div>
+        </div> 
+    </div> 
+</section>
+
+
+
+
+
+
+<!-- Pagination -->
+{% if page_obj.has_other_pages %}
+<nav aria-label="Навигация по страницам" class="mb-5">
+    <ul class="pagination justify-content-center">
+        {% if page_obj.has_previous %}
+            <li class="page-item">
+                <a class="page-link rounded-pill me-2" href="?page=1">
+                    <i class="fas fa-angle-double-left"></i>
+                </a>
+            </li>
+            <li class="page-item">
+                <a class="page-link rounded-pill me-2" href="?page={{ page_obj.previous_page_number }}">
+                    <i class="fas fa-angle-left"></i>
+                </a>
+            </li>
+        {% endif %}
+        
+        {% for num in page_obj.paginator.page_range %}
+            {% if page_obj.number == num %}
+                <li class="page-item active">
+                    <span class="page-link rounded-pill mx-1">{{ num }}</span>
+                </li>
+            {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                <li class="page-item">
+                    <a class="page-link rounded-pill mx-1" href="?page={{ num }}">{{ num }}</a>
+                </li>
+            {% endif %}
+        {% endfor %}
+        
+        {% if page_obj.has_next %}
+            <li class="page-item">
+                <a class="page-link rounded-pill ms-2" href="?page={{ page_obj.next_page_number }}">
+                    <i class="fas fa-angle-right"></i>
+                </a>
+            </li>
+            <li class="page-item">
+                <a class="page-link rounded-pill ms-2" href="?page={{ page_obj.paginator.num_pages }}">
+                    <i class="fas fa-angle-double-right"></i>
+                </a>
+            </li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+
+<!-- CTA Section -->
+<section class="cta-section py-5 rounded-4 mb-5" 
+         style="
+            background: linear-gradient(135deg, #f9d976 0%, #b78628 100%);
+            color: white;
+            border-radius: 1.5rem;
+         ">
+    <div class="container text-center">
+        <h2 class="display-5 fw-bold mb-3">Готовы начать?</h2>
+        <p class="lead mb-4">Присоединяйтесь к AurumMultum уже сегодня!</p>
+        {% if not user.is_authenticated %}
+        <div class="d-flex justify-content-center gap-3">
+            <a href="{% url 'register' %}" class="btn btn-warning btn-lg px-4 py-2 fw-bold rounded-pill">
+                <i class="fas fa-user-plus me-2"></i>Зарегистрироваться
+            </a>
+            <a href="{% url 'login' %}" class="btn btn-outline-light btn-lg px-4 py-2 rounded-pill">
+                <i class="fas fa-sign-in-alt me-2"></i>Войти
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+
+{% csrf_token %}
+
+<style>
+.hero-section {
+    background-attachment: fixed;
+    background-size: cover;
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+    transition: transform 0.3s ease;
+}
+
+.lot-card:hover {
+    transform: translateY(-10px);
+    transition: transform 0.3s ease;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15) !important;
+}
+
+.feature-card:hover .feature-icon i {
+    transform: scale(1.2);
+    transition: transform 0.3s ease;
+}
+
+.bg-gradient-light {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+}
+
+.bg-gradient-secondary {
+    background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+}
+
+.animate__animated {
+    animation-duration: 1s;
+    animation-fill-mode: both;
+}
+
+.animate__fadeInLeft {
+    animation-name: fadeInLeft;
+}
+
+.animate__fadeInRight {
+    animation-name: fadeInRight;
+}
+
+.animate__fadeInUp {
+    animation-name: fadeInUp;
+}
+
+.animate__delay-1s {
+    animation-delay: 0.5s;
+}
+
+.animate__delay-2s {
+    animation-delay: 1s;
+}
+
+@keyframes fadeInLeft {
+    from {
+        opacity: 0;
+        transform: translate3d(-100%, 0, 0);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+@keyframes fadeInRight {
+    from {
+        opacity: 0;
+        transform: translate3d(100%, 0, 0);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 100%, 0);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+</style>
+{% endblock %}

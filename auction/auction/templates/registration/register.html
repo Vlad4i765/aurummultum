@@ -1,0 +1,226 @@
+{% extends 'base.html' %}
+
+{% block title %}Регистрация - Аукцион{% endblock %}
+
+{% block content %}
+{% load static %}
+
+<!-- Подключение шрифта -->
+<link href="https://fonts.googleapis.com/css2?family=WDXL+Lubrifont+TC&display=swap" rel="stylesheet">
+
+<style>
+:root {
+    --register-padding-left: -110px;    /* отступ слева */
+    --register-padding-right: -110px;   /* отступ справа */
+    --register-padding-bottom: -20px;  /* отступ снизу */
+}
+
+
+    html, body {
+        height: 100%;
+        margin: 0;
+        padding: 0;
+        font-family: 'WDXL Lubrifont TC', sans-serif;
+        font-size: 20px;
+    }
+
+    .registration-wrapper {
+    position: relative;
+    min-height: 100vh;
+    padding: 60px var(--register-padding-right) var(--register-padding-bottom) var(--register-padding-left);
+    z-index: 1;
+    box-sizing: border-box;
+}
+
+.overlay-bg {
+    position: absolute;
+    top: -20px;
+    left: var(--register-padding-left);
+    right: var(--register-padding-right);
+    bottom: var(--register-padding-bottom);
+    background: url("{% static 'images/register.jpg' %}") no-repeat center center;
+    background-size: cover;
+    z-index: 0;
+}
+
+
+    .content-layer {
+        position: relative;
+        z-index: 1;
+        background: transparent;
+    }
+
+    .card {
+        background-color: rgba(0, 0, 0, 0.6);
+        color: white;
+        border-radius: 20px;
+        padding: 20px;
+        font-family: 'WDXL Lubrifont TC', sans-serif;
+    }
+
+    .card h3,
+    .card h5,
+    .card .form-label {
+        color: gold;
+    }
+
+    .card input,
+    .card select,
+    .card textarea {
+        border: 2px solid gold;
+        background-color: rgba(255, 255, 255, 0.1);
+        color: white;
+    }
+
+    .card input:focus,
+    .card select:focus,
+    .card textarea:focus {
+        outline: none;
+        box-shadow: 0 0 5px gold;
+        border-color: gold;
+    }
+
+    .btn-gold {
+        background-color: gold;
+        color: black;
+        border: none;
+        transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    .btn-gold:hover {
+        background-color: #b38600;
+        color: white;
+    }
+
+    .btn-login {
+        background-color: gold;
+        color: black;
+        border: none;
+        padding: 10px 20px;
+        font-size: 18px;
+        font-weight: bold;
+        border-radius: 8px;
+        transition: background-color 0.3s ease, color 0.3s ease;
+        text-decoration: none;
+        display: inline-block;
+    }
+
+    .btn-login:hover {
+        background-color: #b38600;
+        color: white;
+    }
+</style>
+
+
+<div class="registration-wrapper">
+    <div class="overlay-bg"></div> <!-- фон register -->
+
+    <div class="content-layer">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="text-center">Регистрация</h3>
+                    </div>
+                    <div class="card-body">
+                        <form method="post">
+                            {% csrf_token %}
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <h5>Данные для входа</h5>
+
+                                    <div class="mb-3">
+                                        <label for="{{ user_form.username.id_for_label }}" class="form-label">Имя пользователя</label>
+                                        {{ user_form.username }}
+                                        {% if user_form.username.errors %}
+                                            <div class="text-danger">{{ user_form.username.errors }}</div>
+                                        {% endif %}
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label for="{{ user_form.email.id_for_label }}" class="form-label">Email</label>
+                                        {{ user_form.email }}
+                                        {% if user_form.email.errors %}
+                                            <div class="text-danger">{{ user_form.email.errors }}</div>
+                                        {% endif %}
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label for="{{ user_form.password1.id_for_label }}" class="form-label">Пароль</label>
+                                        {{ user_form.password1 }}
+                                        {% if user_form.password1.errors %}
+                                            <div class="text-danger">{{ user_form.password1.errors }}</div>
+                                        {% endif %}
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label for="{{ user_form.password2.id_for_label }}" class="form-label">Подтверждение пароля</label>
+                                        {{ user_form.password2 }}
+                                        {% if user_form.password2.errors %}
+                                            <div class="text-danger">{{ user_form.password2.errors }}</div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <h5>Личные данные</h5>
+
+                                    <div class="mb-3">
+                                        <label for="{{ profile_form.last_name.id_for_label }}" class="form-label">Фамилия</label>
+                                        {{ profile_form.last_name }}
+                                        {% if profile_form.last_name.errors %}
+                                            <div class="text-danger">{{ profile_form.last_name.errors }}</div>
+                                        {% endif %}
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label for="{{ profile_form.first_name.id_for_label }}" class="form-label">Имя</label>
+                                        {{ profile_form.first_name }}
+                                        {% if profile_form.first_name.errors %}
+                                            <div class="text-danger">{{ profile_form.first_name.errors }}</div>
+                                        {% endif %}
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label for="{{ profile_form.middle_name.id_for_label }}" class="form-label">Отчество</label>
+                                        {{ profile_form.middle_name }}
+                                        {% if profile_form.middle_name.errors %}
+                                            <div class="text-danger">{{ profile_form.middle_name.errors }}</div>
+                                        {% endif %}
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label for="{{ profile_form.citizenship.id_for_label }}" class="form-label">Гражданство</label>
+                                        {{ profile_form.citizenship }}
+                                        {% if profile_form.citizenship.errors %}
+                                            <div class="text-danger">{{ profile_form.citizenship.errors }}</div>
+                                        {% endif %}
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label for="{{ profile_form.phone.id_for_label }}" class="form-label">Номер телефона</label>
+                                        {{ profile_form.phone }}
+                                        {% if profile_form.phone.errors %}
+                                            <div class="text-danger">{{ profile_form.phone.errors }}</div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="text-center">
+                                <button type="submit" class="btn btn-gold btn-lg">Зарегистрироваться</button>
+                            </div>
+                        </form>
+
+                        <div class="text-center mt-3">
+                            <p>Уже есть аккаунт?</p>
+                            <a href="{% url 'login' %}" class="btn-login">Войти</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

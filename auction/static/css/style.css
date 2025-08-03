@@ -1,0 +1,111 @@
+/* Золотая тематика для аукциона */
+
+.lot-card {
+    transition: all 0.3s ease;
+    border: 1px solid rgba(255, 215, 0, 0.3); /* полупрозрачный золотой */
+    background-color: rgba(255, 255, 255, 0.03); /* легкий светлый фон */
+    border-radius: 0.5rem;
+}
+
+.lot-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 4px 15px rgba(255, 215, 0, 0.3); /* золотая тень */
+    border-color: #B8860B; /* тёмно-золотой */
+}
+
+.notification-badge {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    background: #FFD700; /* золотой */
+    color: black; /* читаемый текст */
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.1);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+.chat-message {
+    max-width: 70%;
+    word-wrap: break-word;
+}
+
+.chat-container {
+    height: 400px;
+    overflow-y: auto;
+    border: 1px solid rgba(255, 215, 0, 0.3); /* граница чата */
+    border-radius: 0.375rem;
+    padding: 1rem;
+    background-color: rgba(0, 0, 0, 0.4); /* полупрозрачный чёрный фон */
+    color: white;
+}
+
+.bid-form {
+    background: rgba(255, 215, 0, 0.05); /* светлый золотой оттенок */
+    border-radius: 0.375rem;
+    padding: 1rem;
+    color: #FFD700;
+}
+
+.lot-status-active {
+    background: linear-gradient(45deg, #FFD700, #FFA500); /* золотой + янтарный */
+    color: black;
+    font-weight: bold;
+}
+
+.lot-status-inactive {
+    background: #2c2c2c; /* почти чёрный */
+    color: #FFF8DC; /* светло-золотой (почти кремовый) */
+    font-style: italic;
+}
+
+.price-highlight {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: #FFD700; /* золотой */
+    text-shadow: 0 0 4px rgba(255, 215, 0, 0.5);
+}
+
+.countdown-timer {
+    font-family: 'Courier New', monospace;
+    font-size: 1.2rem;
+    color: #FFA500; /* оранжево-золотой */
+}
+
+@media (max-width: 768px) {
+    .lot-card {
+        margin-bottom: 1rem;
+    }
+
+    .chat-container {
+        height: 300px;
+    }
+}
+
+.main-container {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background-color: #000; /* чёрный фон для контраста */
+    background-image: url('/static/images/golden-pattern.png'); /* можешь указать свою текстуру */
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    color: #FFD700; /* текст по умолчанию — золотой */
+}
